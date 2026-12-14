@@ -1,32 +1,30 @@
-import { useTheme, type Theme } from "../hooks/useTheme";
+import { MoonIcon, SunIcon } from './Icons';
+import type { Theme } from '../hooks/useTheme';
+import { cx } from '../lib/format';
 
-const OPTIONS: { value: Theme; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "system", label: "Auto" },
-  { value: "dark", label: "Dark" },
-];
+interface Props {
+  theme: Theme;
+  onToggle: () => void;
+  /** "full" shows a labelled button (sidebar); "icon" is a 44px square (top bar). */
+  variant?: 'full' | 'icon';
+}
 
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-
+export function ThemeToggle({ theme, onToggle, variant = 'full' }: Props) {
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const Icon = theme === 'dark' ? SunIcon : MoonIcon;
   return (
-    <div
-      role="radiogroup"
-      aria-label="Colour theme"
-      className="inline-flex rounded-full border border-slate-200 bg-white p-1 text-sm dark:border-slate-800 dark:bg-slate-900"
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+      className={cx(
+        'flex items-center gap-2.5 rounded-[11px] border border-line-2 text-text transition-colors hover:bg-surface-2',
+        variant === 'icon' ? 'h-11 w-11 justify-center' : 'h-11 px-3 text-sm',
+      )}
     >
-      {OPTIONS.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={theme === o.value}
-          onClick={() => setTheme(o.value)}
-          className="rounded-full px-3 py-1 text-slate-600 transition aria-checked:bg-brand-600 aria-checked:text-white dark:text-slate-300"
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+      <Icon size={16} />
+      {variant === 'full' && <span>{next === 'light' ? 'Light mode' : 'Dark mode'}</span>}
+    </button>
   );
 }

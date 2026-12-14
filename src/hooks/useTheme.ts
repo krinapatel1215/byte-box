@@ -1,39 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 
-export type Theme = "light" | "dark" | "system";
-const KEY = "bytebox-theme";
+export type Theme = 'light' | 'dark';
+const KEY = 'bytebox-theme';
 
-function readStored(): Theme {
+function readInitial(): Theme {
+  const fromDom = document.documentElement.dataset.theme;
   try {
-    const t = localStorage.getItem(KEY);
-    return t === "light" || t === "dark" ? t : "system";
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    return "system";
+    /* storage can be blocked (private mode, iframes) */
   }
+  if (fromDom === 'light' || fromDom === 'dark') {
+    // No saved choice: follow the OS preference.
+    return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return 'dark';
 }
 
+/**
+ * Light / dark theme. Writes `data-theme` on <html>; every color is a CSS
+ * variable in index.css, so components never branch on the theme.
+ */
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(readStored);
+  const [theme, setTheme] = useState<Theme>(readInitial);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      const dark = theme === "dark" || (theme === "system" && mq.matches);
-      document.documentElement.classList.toggle("dark", dark);
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(KEY, theme);
+    } catch {
+      /* ignore */
+    }
   }, [theme]);
 
-  const setTheme = useCallback((t: Theme) => {
-    setThemeState(t);
-    try {
-      localStorage.setItem(KEY, t);
-    } catch {
-      /* storage unavailable — theme still applies for this visit */
-    }
-  }, []);
-
-  return { theme, setTheme };
+  const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
+  return { theme, setTheme, toggle } as const;
 }
