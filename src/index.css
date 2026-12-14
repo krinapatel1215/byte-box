@@ -1,16 +1,186 @@
 @import "tailwindcss";
 
-/* Class-based dark mode, toggled on <html> */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark mode is driven by [data-theme] on <html>, not the OS media query. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Design tokens (one place to change the look) ---------- */
+:root,
+[data-theme="dark"] {
+  --bb-bg: #0c0e12;
+  --bb-side: #0a0c10;
+  --bb-side-2: #101318;
+  --bb-surface: #12151b;
+  --bb-surface-2: #1a1f27;
+  --bb-drawer: #0f1216;
+  --bb-line: #1f242c;
+  --bb-line-2: #262c35;
+  --bb-line-3: #2c3440;
+  --bb-dashed: #3a424e;
+  --bb-text: #eceef2;
+  --bb-muted: #a9b1bd;
+  --bb-faint: #8c95a3;
+  --bb-accent: #c6f432;
+  --bb-accent-line: #c6f432;
+  --bb-accent-bg: #161b10;
+  --bb-accent-text: #c6f432;
+  --bb-on-accent: #0c0e12;
+  --bb-teal: #2dd4bf;
+  --bb-teal-bg: #0e2a27;
+  --bb-amber: #f5a524;
+  --bb-amber-bg: #2e230e;
+  --bb-blue: #6c8cff;
+  --bb-blue-bg: #161e3a;
+  --bb-blue-line: #2a3766;
+  --bb-blue-soft: #b9c6ff;
+  --bb-red: #ff5d5d;
+  --bb-red-bg: #3a1517;
+  --bb-red-line: #5a2328;
+  --bb-danger: #ff8a8a;
+  --bb-danger-line: #4a2a2a;
+  --bb-overlay: rgb(5 6 8 / 0.72);
+  --bb-shadow: #000;
+  --bb-scroll-thumb: #7a9a22;
+  --bb-scroll-thumb-active: #c6f432;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bb-bg: #f3f4f1;
+  --bb-side: #ffffff;
+  --bb-side-2: #f3f4f1;
+  --bb-surface: #ffffff;
+  --bb-surface-2: #eef0eb;
+  --bb-drawer: #fafaf8;
+  --bb-line: #e4e7e1;
+  --bb-line-2: #d4d8d0;
+  --bb-line-3: #c4cabe;
+  --bb-dashed: #a9b0a3;
+  --bb-text: #111317;
+  --bb-muted: #474e58;
+  --bb-faint: #5c6470;
+  --bb-accent: #c6f432;
+  --bb-accent-line: #7fa300;
+  --bb-accent-bg: #f4fbdd;
+  --bb-accent-text: #4a6600;
+  --bb-on-accent: #0c0e12;
+  --bb-teal: #0e7a70;
+  --bb-teal-bg: #ddf2ee;
+  --bb-amber: #9a5800;
+  --bb-amber-bg: #fbefd9;
+  --bb-blue: #3550d0;
+  --bb-blue-bg: #e4e9fd;
+  --bb-blue-line: #c3cef7;
+  --bb-blue-soft: #2a3c9c;
+  --bb-red: #c8312e;
+  --bb-red-bg: #fbe4e2;
+  --bb-red-line: #f0c6c2;
+  --bb-danger: #b42318;
+  --bb-danger-line: #f0c6c2;
+  --bb-overlay: rgb(17 19 23 / 0.35);
+  --bb-shadow: rgb(17 19 23 / 0.18);
+  --bb-scroll-thumb: #9dba3a;
+  --bb-scroll-thumb-active: #7fa300;
+  color-scheme: light;
+}
+
+/* Expose tokens to Tailwind as utilities: bg-surface, text-muted, border-line-2 … */
+@theme inline {
+  --color-bg: var(--bb-bg);
+  --color-side: var(--bb-side);
+  --color-side-2: var(--bb-side-2);
+  --color-surface: var(--bb-surface);
+  --color-surface-2: var(--bb-surface-2);
+  --color-drawer: var(--bb-drawer);
+  --color-line: var(--bb-line);
+  --color-line-2: var(--bb-line-2);
+  --color-line-3: var(--bb-line-3);
+  --color-dash: var(--bb-dashed);
+  --color-text: var(--bb-text);
+  --color-muted: var(--bb-muted);
+  --color-faint: var(--bb-faint);
+  --color-accent: var(--bb-accent);
+  --color-accent-line: var(--bb-accent-line);
+  --color-accent-bg: var(--bb-accent-bg);
+  --color-accent-text: var(--bb-accent-text);
+  --color-on-accent: var(--bb-on-accent);
+  --color-teal: var(--bb-teal);
+  --color-teal-bg: var(--bb-teal-bg);
+  --color-amber: var(--bb-amber);
+  --color-amber-bg: var(--bb-amber-bg);
+  --color-blue: var(--bb-blue);
+  --color-blue-bg: var(--bb-blue-bg);
+  --color-blue-line: var(--bb-blue-line);
+  --color-blue-soft: var(--bb-blue-soft);
+  --color-red: var(--bb-red);
+  --color-red-bg: var(--bb-red-bg);
+  --color-red-line: var(--bb-red-line);
+  --color-danger: var(--bb-danger);
+  --color-danger-line: var(--bb-danger-line);
+  --color-overlay: var(--bb-overlay);
+}
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: oklch(0.98 0.02 180);
-  --color-brand-500: oklch(0.7 0.13 182);
-  --color-brand-600: oklch(0.6 0.12 184);
-  --color-brand-700: oklch(0.51 0.1 186);
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Single layout breakpoint used across the app (matches the design: 820px). */
+  --breakpoint-md: 51.25rem;
 }
 
-html {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bb-bg);
+    color: var(--bb-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--bb-accent-line);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Themed scrollbars ---------- */
+html,
+.bb-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bb-scroll-thumb) var(--bb-bg);
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bb-bg); }
+::-webkit-scrollbar-thumb { background: var(--bb-scroll-thumb); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active { background: var(--bb-scroll-thumb-active); }
+
+.bb-scroll-x {
+  scrollbar-color: var(--bb-scroll-thumb-active) transparent;
+  scroll-snap-type: x proximity;
+}
+.bb-scroll-x::-webkit-scrollbar { height: 3px; }
+.bb-scroll-x::-webkit-scrollbar-track { background: transparent; }
+.bb-scroll-x::-webkit-scrollbar-thumb { background: var(--bb-scroll-thumb-active); }
+.bb-scroll-x > * { scroll-snap-align: start; }
+@media (max-width: 51.24rem) {
+  .bb-scroll-x { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+}
+
+@keyframes bb-pulse { 50% { opacity: 0.35; } }
+@keyframes bb-in { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes bb-slide { from { transform: translateX(100%); } }
+.bb-pulse { animation: bb-pulse 2s infinite; }
+.bb-in { animation: bb-in 0.35s ease-out; }
+.bb-slide { animation: bb-slide 0.28s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) {
+  .bb-pulse, .bb-in, .bb-slide { animation: none; }
+  body { transition: none; }
 }
